@@ -744,17 +744,19 @@ const config = {
   fileAssociations: FILE_ASSOCIATIONS,
   npmRebuild: false,
   mac: {
-    // Two separate arch packages (NOT universal): arm64 keeps the exact
-    // artifact names and update-feed entries it always had, x64 (opt-in via
-    // GENOFFICE_MAC_X64=1, see includeMacX64 above) adds Intel support with
-    // electron-builder's default arch-less names (GenOffice-<v>.dmg /
-    // GenOffice-<v>-mac.zip). Both zips land in one latest-mac.yml and
-    // electron-updater picks by process.arch. Dual-arch packs ship the same
-    // lipo fat xlsx-sidecar (see assertUniversalSidecar above).
+    // Two separate arch packages (NOT universal), each named with its arch so
+    // the download page and the update feed can tell them apart:
+    // GenOffice-<v>-arm64.dmg / GenOffice-<v>-arm64-mac.zip (Apple Silicon) and
+    // GenOffice-<v>-x64.dmg / GenOffice-<v>-x64-mac.zip (Intel, opt-in via
+    // GENOFFICE_MAC_X64=1, see includeMacX64 above). Both zips land in one
+    // latest-mac.yml and electron-updater picks by process.arch. Dual-arch
+    // packs ship the same lipo fat xlsx-sidecar (see assertUniversalSidecar).
     target: [
       { target: 'dmg', arch: includeMacX64 ? ['arm64', 'x64'] : ['arm64'] },
       { target: 'zip', arch: includeMacX64 ? ['arm64', 'x64'] : ['arm64'] },
     ],
+    // the zip half of the pair; the dmg name is set in the dmg block below
+    artifactName: 'GenOffice-${version}-${arch}-mac.zip',
     category: 'public.app-category.productivity',
     hardenedRuntime: true,
     gatekeeperAssess: false,
@@ -956,6 +958,7 @@ const config = {
   },
   dmg: {
     sign: true,
+    artifactName: 'GenOffice-${version}-${arch}.dmg',
   },
   afterAllArtifactBuild: 'build/notarize-dmg.js',
 }
